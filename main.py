@@ -63,7 +63,7 @@ print(f"hrefList: {len_hrefList}\n"
 baseURL = 'https://ktu.edu.tr'
 database = []
 for i in range(len(contextList)):
-    item = { 'channel': {
+    item = { 'item': {
             #'id': i, #id
             'title': contextList[i], #context
             'link': baseURL + hrefList[i],
@@ -75,14 +75,18 @@ for i in range(len(contextList)):
 
 output = open('output.xml', 'w', encoding='utf-8')
 
-item = database[0]
-outputString = xmltodict.unparse(item)
-output.write(outputString)
+startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
+output.write(startOfFile)
 
-endOfFile = '</rss>'
+for item in database:
+    outputString = xmltodict.unparse(item)
+    outputString = outputString.split("\n")
+    outputString.pop(0)
+    outputString = outputString[0]
+    output.write(outputString)
+
+endOfFile = '</channel></rss></xml>'
 output.write(endOfFile)
-#startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
-#output.write(startOfFile)
 
 """
 employee={'employee': {'name': 'John Doe', 
