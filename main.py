@@ -21,12 +21,20 @@ duyurularPage.close()
                     # div class='dp3'              DEPARTMENT
 
 
+# alınacak verilerin duyurularSoup nesnesinden çekilmesi
+
 item_a = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
 h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
 pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
 pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
 divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
 pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
+
+####
+
+# alınan soup nesneleri bir liste biçiminde olduğundan
+# her listeden gerekli veriyi .get ya da .get_text
+# yardımıyla çıkarıp ilgili listeye iliştiriyoruz.
 
 hrefList = []
 for href in item_a:
@@ -52,14 +60,16 @@ for day in h3C_dh3:
     dayList.append(day.get_text())
 len_dayList = len(dayList)
 
-
 aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
+# türkçe ay adlarını sayısal biçime getirmek için liste
 
 monthList = []
 for month in pC_dp1:
     monthName = month.get_text()
     monthNumber = 1
     for tr in aylar:
+        #ayları sayısal karşılıklarına çeviriyor.
         if monthName == tr:
             break
         else:
@@ -74,6 +84,9 @@ for year in pC_dh3:
     yearList.append(year.get_text())
 len_yearList = len(yearList)
 
+# her listenin uzunluğunun eşit olduğundan emin olmak adına
+# bir hata ayıklama çıkışı koydum.
+
 print(f"hrefList: {len_hrefList}\n"
       +f"contextList: {len_contextList}\n"
       +f"departmentList: {len_departmentList}\n"
@@ -81,7 +94,13 @@ print(f"hrefList: {len_hrefList}\n"
       +f"monthList:{len_monthList}\n"
       +f"yearList: {len_yearList}\n")
 
-baseURL = 'https://ktu.edu.tr'
+####
+
+# xmltodict adlı kütüphanenin anlayabileceği biçime getirmek için
+# tüm çıkarılan veriler sözlük biçimine getirildikten sonra
+# database listesine iliştiriliyor.
+
+baseURL = 'https://ktu.edu.tr' # sitedeki yollar göreli olduğundan bunu iliştirmek gerekli.
 database = []
 for i in range(len(contextList)):
     item = { 'item': {
@@ -93,6 +112,19 @@ for i in range(len(contextList)):
             }
     }
     database.append(item)
+
+####
+
+# burada yapılanı anlatması zor.
+# xmltodict her zaman başa startOfFile'a benzer
+# bir satır koyuyor. ama bizim ihtiyacımız olan başka
+# bundan dolayı döngüder xmltodict ile gerekli biçimlendirme
+# yapıldıktan sonra istemediğimiz satırı çıkarıp istediğimizi ekliyoruz.
+# bir çözüm bulamadığımdan böyle kullanmak zorunda kaldım.
+
+# nedense bazı haberlerin başlığında yeni satır `\n` karakteri kullanılmış.
+# bu da aşağıdaki döngünün işleri bozmasına neden oluyor.
+# bundan ötürü dp2 ile ilgili döngüye de benzer bir değişiklik yaptım.
 
 output = open('output.xml', 'w', encoding='utf-8')
 
@@ -111,6 +143,10 @@ for i in range(news_number):
 endOfFile = '</channel></rss>'
 output.write(endOfFile)
 output.close()
+
+####
+
+# python http.server modülü çalıştırılıyor.
 
 subprocess.run(["python", "-m","http.server","3131"]) 
 
