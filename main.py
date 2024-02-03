@@ -1,5 +1,7 @@
 from bs4 import BeautifulSoup
+import xmltodict
 # import requests
+
 
 
 duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
@@ -20,14 +22,6 @@ pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
 pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
 divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
 pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
-
-allItems = [
-    {
-        'link': 0,
-        'context': 0,
-        'department': 0
-    }
-]
 
 hrefList = []
 for href in item_a:
@@ -66,25 +60,49 @@ print(f"hrefList: {len_hrefList}\n"
       +f"monthList:{len_monthList}\n"
       +f"yearList: {len_yearList}\n")
 
+baseURL = 'https://ktu.edu.tr'
 database = []
 for i in range(len(contextList)):
-    item = {
-        'id': i,
-        'link': hrefList[i],
-        'context': contextList[i],
-        'department': departmentList[i],
-        'date': f'{yearList[i]}-{monthList[i]}-{dayList[i]}'
+    item = { 'channel': {
+            #'id': i, #id
+            'title': contextList[i], #context
+            'link': baseURL + hrefList[i],
+            'description': departmentList[i], #department
+            'lastBuildDate': f'{yearList[i]}-{monthList[i]}-{dayList[i]}' #date
+            }
     }
     database.append(item)
-    
-startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
-endOfFile = '</channel></rss>'
-baseURL = 'https://ktu.edu.tr'
 
 output = open('output.xml', 'w', encoding='utf-8')
 
-output.write(startOfFile)
+item = database[0]
+outputString = xmltodict.unparse(item)
+output.write(outputString)
 
+endOfFile = '</rss>'
+output.write(endOfFile)
+#startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
+#output.write(startOfFile)
+
+"""
+employee={'employee': {'name': 'John Doe', 
+                       'age': '35', 
+                       'job': {'title': 'Software Engineer', 'department': 'IT', 'years_of_experience': '10'}, 
+                       'address': {'street': '123 Main St.', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}, 
+                       }}
+file=open("employee.xml","w")
+xmltodict.unparse(employee,file)
+file.close()
+"""    
+
+
+
+
+
+
+
+
+"""    
 for item in database:
     title = '<title>' + item['context'] +  '</title>\n'
     link = '<link>' + baseURL +item['link'] + '</link>\n'
@@ -93,8 +111,8 @@ for item in database:
     item = '<item>'+title+link+description+date+'</item>\n'
     output.write(item)
 
-output.write(endOfFile)
 
+"""    
 
 """
  <?xml version="1.0" encoding="UTF-8" ?>
