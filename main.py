@@ -1,21 +1,26 @@
 from bs4 import BeautifulSoup
 import xmltodict
-# import requests
+import requests
+import subprocess
 
-
-
+url = "https://ktu.edu.tr/bilgisayar/duyurular"
+response = requests.get(url)
+html_content = response.text
+with open("downloaded_page.html", "wb") as file:
+    file.write(html_content.encode("utf-8"))
+file.close()
 duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
 duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
+duyurularPage.close()
 
-# a class="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
-
-# a col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded LINKS
+# a class='col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded' LINKS
     # h3 class='dh3'                               DAY
         # p class='dp1'                            MONTH
             # p class='dh3'                        YEAR
                 # div class='dp2'                  CONTEXT
                     # div class='dp3'              DEPARTMENT
-#
+
+
 item_a = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
 h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
 pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
@@ -30,7 +35,11 @@ len_hrefList = len(hrefList)
 
 contextList = []
 for dp2 in divC_dp2:
-    contextList.append(dp2.get_text())
+    context = dp2.get_text()
+    context = context.split("\n")
+    context = context[0]
+    contextList.append(context)
+
 len_contextList = len(contextList)
 
 departmentList = []
@@ -43,9 +52,21 @@ for day in h3C_dh3:
     dayList.append(day.get_text())
 len_dayList = len(dayList)
 
+
+aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+
 monthList = []
 for month in pC_dp1:
-    monthList.append(month.get_text())
+    monthName = month.get_text()
+    monthNumber = 1
+    for tr in aylar:
+        if monthName == tr:
+            break
+        else:
+            monthNumber += 1
+    if monthNumber < 10:
+        monthNumber = '0' + str(monthNumber)
+    monthList.append(monthNumber)
 len_monthList = len(monthList)
 
 yearList = []
@@ -78,7 +99,7 @@ output = open('output.xml', 'w', encoding='utf-8')
 startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
 output.write(startOfFile)
 
-news_number = 10
+news_number = 5
 for i in range(news_number):
     item = database[i]
     outputString = xmltodict.unparse(item)
@@ -89,6 +110,9 @@ for i in range(news_number):
 
 endOfFile = '</channel></rss>'
 output.write(endOfFile)
+output.close()
+
+subprocess.run(["python", "-m","http.server","3131"]) 
 
 """
 employee={'employee': {'name': 'John Doe', 
@@ -100,13 +124,6 @@ file=open("employee.xml","w")
 xmltodict.unparse(employee,file)
 file.close()
 """    
-
-
-
-
-
-
-
 
 """    
 for item in database:
