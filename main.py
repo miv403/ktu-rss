@@ -78,14 +78,16 @@ output = open('output.xml', 'w', encoding='utf-8')
 startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
 output.write(startOfFile)
 
-for item in database:
+news_number = 10
+for i in range(news_number):
+    item = database[i]
     outputString = xmltodict.unparse(item)
     outputString = outputString.split("\n")
     outputString.pop(0)
     outputString = outputString[0]
     output.write(outputString)
 
-endOfFile = '</channel></rss></xml>'
+endOfFile = '</channel></rss>'
 output.write(endOfFile)
 
 """
