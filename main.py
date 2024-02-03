@@ -1,0 +1,121 @@
+from bs4 import BeautifulSoup
+# import requests
+
+
+duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
+duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
+
+# a class="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
+
+# a col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded LINKS
+    # h3 class='dh3'                               DAY
+        # p class='dp1'                            MONTH
+            # p class='dh3'                        YEAR
+                # div class='dp2'                  CONTEXT
+                    # div class='dp3'              DEPARTMENT
+#
+item_a = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
+h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
+pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
+pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
+divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
+pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
+
+allItems = [
+    {
+        'link': 0,
+        'context': 0,
+        'department': 0
+    }
+]
+
+hrefList = []
+for href in item_a:
+    hrefList.append(href.get('href'))
+len_hrefList = len(hrefList)
+
+contextList = []
+for dp2 in divC_dp2:
+    contextList.append(dp2.get_text())
+len_contextList = len(contextList)
+
+departmentList = []
+for dp3 in pC_dp3:
+    departmentList.append(dp3.get_text())
+len_departmentList = len(departmentList)
+
+dayList=[]
+for day in h3C_dh3:
+    dayList.append(day.get_text())
+len_dayList = len(dayList)
+
+monthList = []
+for month in pC_dp1:
+    monthList.append(month.get_text())
+len_monthList = len(monthList)
+
+yearList = []
+for year in pC_dh3:
+    yearList.append(year.get_text())
+len_yearList = len(yearList)
+
+print(f"hrefList: {len_hrefList}\n"
+      +f"contextList: {len_contextList}\n"
+      +f"departmentList: {len_departmentList}\n"
+      +f"daylist: {len_dayList}\n"
+      +f"monthList:{len_monthList}\n"
+      +f"yearList: {len_yearList}\n")
+
+database = []
+for i in range(len(contextList)):
+    item = {
+        'id': i,
+        'link': hrefList[i],
+        'context': contextList[i],
+        'department': departmentList[i],
+        'date': f'{yearList[i]}-{monthList[i]}-{dayList[i]}'
+    }
+    database.append(item)
+    
+startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
+endOfFile = '</channel></rss>'
+baseURL = 'https://ktu.edu.tr'
+
+output = open('output.xml', 'w', encoding='utf-8')
+
+output.write(startOfFile)
+
+for item in database:
+    title = '<title>' + item['context'] +  '</title>\n'
+    link = '<link>' + baseURL +item['link'] + '</link>\n'
+    description = '<description>' + item['department'] + '</description>\n'
+    date = '<lastBuildDate>' + item['date'] + '</lastBuildDate>\n'
+    item = '<item>'+title+link+description+date+'</item>\n'
+    output.write(item)
+
+output.write(endOfFile)
+
+
+"""
+ <?xml version="1.0" encoding="UTF-8" ?>
+<rss version="2.0">
+
+<channel>
+  <title>W3Schools Home Page</title>
+  <link>https://www.w3schools.com</link>
+  <description>Free web building tutorials</description>
+  <item>
+    <title>RSS Tutorial</title>
+    <link>https://www.w3schools.com/xml/xml_rss.asp</link>
+    <description>New RSS tutorial on W3Schools</description>
+    <lastBuildDate>Thu, 27 Apr 2006</lastBuildDate>
+  </item>
+  <item>
+    <title>XML Tutorial</title>
+    <link>https://www.w3schools.com/xml</link>
+    <description>New XML tutorial on W3Schools</description>
+  </item>
+</channel>
+
+</rss>
+"""

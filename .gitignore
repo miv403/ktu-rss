@@ -1,0 +1,6 @@
+*.html
+output/
+*.json
+*.xml
+*.md
+
