@@ -3,23 +3,29 @@ import xmltodict
 import requests
 import subprocess
 
+def pageDownload(url):
+    temp = url.split('/')
+    fileName = f"{temp[2]}-{temp[3]}.html"
+    response = requests.get(url)
+    html_content = response.text
+    with open(fileName, "wb") as file:
+        file.write(html_content.encode("utf-8"))
+    file.close()
+    return fileName
+    
+def makeSoup(fileName):
+    with open(fileName,'r', encoding='utf-8') as file:
+        output = BeautifulSoup(file, 'html.parser')
+    file.close()
+    return output
+
+    duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
+    duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
+    duyurularPage.close()
+
 url = "https://ktu.edu.tr/bilgisayar/duyurular"
-response = requests.get(url)
-html_content = response.text
-with open("downloaded_page.html", "wb") as file:
-    file.write(html_content.encode("utf-8"))
-file.close()
-duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
-duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
-duyurularPage.close()
-
-# a class='col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded' LINKS
-    # h3 class='dh3'                               DAY
-        # p class='dp1'                            MONTH
-            # p class='dh3'                        YEAR
-                # div class='dp2'                  CONTEXT
-                    # div class='dp3'              DEPARTMENT
-
+fileName = pageDownload(url=url)
+duyurularSoup = makeSoup(fileName=fileName)    
 
 # alınacak verilerin duyurularSoup nesnesinden çekilmesi
 
@@ -30,19 +36,71 @@ pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
 divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
 pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
 
+########################################################
 
-####
+def listMake(listIn,):
 
-# alınan soup nesneleri bir liste biçiminde olduğundan
-# her listeden gerekli veriyi .get ya da .get_text
-# yardımıyla çıkarıp ilgili listeye iliştiriyoruz.
+    # alınan soup nesneleri bir liste biçiminde olduğundan
+    # her listeden gerekli veriyi .get ya da .get_text
+    # yardımıyla çıkarıp ilgili listeye iliştiriyoruz.
 
-def listMake(listIn,get=None ):
     outputList = []
     for item in listIn:
-        outputList.append(item.get_text(get))
+        outputList.append(item.get_text())
+    return outputList
 
-hrefList = listMake(aC_col12, 'href')
+def databaseBuild(length,baseURL="", contextList="",hrefList="",departmentList="", yearList="", monthList="", dayList=""):
+
+    # xmltodict adlı kütüphanenin anlayabileceği biçime getirmek için
+    # tüm çıkarılan veriler sözlük biçimine getirildikten sonra
+    # database listesine iliştiriliyor.
+
+    output = []
+    for index in range(length):
+        item = { 'item': {
+                #'id': index, #id
+                'title': contextList[index], #context
+                'link': f"{baseURL}{hrefList[index]}", #link
+                'description': departmentList[index], #department
+                'lastBuildDate': f'{yearList[index]}-{monthList[index]}-{dayList[index]}' #date
+                }
+        }
+        output.append(item)
+    return output
+
+
+def outputBuild(output, startOfFile, endOfFile, itemCount):
+
+    # burada yapılanı anlatması zor.
+    # xmltodict her zaman başa startOfFile'a benzer
+    # bir satır koyuyor. ama bizim ihtiyacımız olan başka bir şey.
+    # bundan dolayı xmltodict ile gerekli biçimlendirme
+    # yapıldıktan sonra istemediğimiz satırı çıkarıp istediğimizi ekliyoruz.
+    # bir çözüm bulamadığımdan böyle kullanmak zorunda kaldım.
+    # rss çıktı için gerekli kütüphaneyi bulana kadar böyle.
+
+    # nedense bazı haberlerin başlığında yeni satır `\n` karakteri kullanılmış.
+    # bu da aşağıdaki döngünün işleri bozmasına neden oluyor.
+    # bundan ötürü dp2 ile ilgili döngüye de benzer bir değişiklik yaptım.
+    
+    output.write(startOfFile)
+
+    for index in range(itemCount):
+        item = database[index]
+        outputString = xmltodict.unparse(item)
+        outputString = outputString.split("\n")
+        outputString.pop(0)
+        outputString = outputString[0]
+        output.write(outputString)
+
+    output.write(endOfFile)
+    output.close()
+
+########################################################
+
+hrefList = []
+for item in aC_col12:
+    hrefList.append(item.get_text())
 len_hrefList = len(hrefList)
 
 contextList = []
@@ -54,22 +112,18 @@ for dp2 in divC_dp2:
 
 len_contextList = len(contextList)
 
-departmentList = []
-for dp3 in pC_dp3:
-    departmentList.append(dp3.get_text())
+departmentList = listMake(pC_dp3) 
 len_departmentList = len(departmentList)
 
-dayList=[]
-for day in h3C_dh3:
-    dayList.append(day.get_text())
+dayList= listMake(h3C_dh3)
 len_dayList = len(dayList)
 
+yearList = listMake(pC_dh3)
+len_yearList = len(yearList)
 
-
-
-aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 # türkçe ay adlarını sayısal biçime getirmek için liste
+aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
 monthList = []
 for month in pC_dp1:
@@ -86,13 +140,8 @@ for month in pC_dp1:
     monthList.append(monthNumber)
 len_monthList = len(monthList)
 
-yearList = []
-for year in pC_dh3:
-    yearList.append(year.get_text())
-len_yearList = len(yearList)
 
-# her listenin uzunluğunun eşit olduğundan emin olmak adına
-# bir hata ayıklama çıkışı koydum.
+################ HATA AYIKLAMA #########################
 
 print(f"hrefList: {len_hrefList}\n"
       +f"contextList: {len_contextList}\n"
@@ -100,100 +149,33 @@ print(f"hrefList: {len_hrefList}\n"
       +f"daylist: {len_dayList}\n"
       +f"monthList:{len_monthList}\n"
       +f"yearList: {len_yearList}\n")
+# her listenin uzunluğunun eşit olduğundan emin olmak adına
+# bir hata ayıklama çıkışı koydum.
+########################################################
 
-####
 
-# xmltodict adlı kütüphanenin anlayabileceği biçime getirmek için
-# tüm çıkarılan veriler sözlük biçimine getirildikten sonra
-# database listesine iliştiriliyor.
+####################### database #######################
+######################   build   #######################
 
-baseURL = 'https://ktu.edu.tr' # sitedeki yollar göreli olduğundan bunu iliştirmek gerekli.
-database = []
-for i in range(len(contextList)):
-    item = { 'item': {
-            #'id': i, #id
-            'title': contextList[i], #context
-            'link': baseURL + hrefList[i],
-            'description': departmentList[i], #department
-            'lastBuildDate': f'{yearList[i]}-{monthList[i]}-{dayList[i]}' #date
-            }
-    }
-    database.append(item)
+baseURL = 'https://ktu.edu.tr' 
+# sitedeki yollar göreli olduğundan bunu iliştirmek gerekli.
 
-####
+database = databaseBuild(len_contextList, baseURL=baseURL, contextList=contextList, hrefList=hrefList, departmentList=departmentList, yearList=yearList, monthList=monthList, dayList=dayList)
 
-# burada yapılanı anlatması zor.
-# xmltodict her zaman başa startOfFile'a benzer
-# bir satır koyuyor. ama bizim ihtiyacımız olan başka bir şey.
-# bundan dolayı xmltodict ile gerekli biçimlendirme
-# yapıldıktan sonra istemediğimiz satırı çıkarıp istediğimizi ekliyoruz.
-# bir çözüm bulamadığımdan böyle kullanmak zorunda kaldım.
-# rss çıktı için gerekli kütüphaneyi bulana kadar böyle.
-
-# nedense bazı haberlerin başlığında yeni satır `\n` karakteri kullanılmış.
-# bu da aşağıdaki döngünün işleri bozmasına neden oluyor.
-# bundan ötürü dp2 ile ilgili döngüye de benzer bir değişiklik yaptım.
+####################### output ##########################
+######################  phase  ##########################
 
 output = open('output.xml', 'w', encoding='utf-8')
-
 startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
-output.write(startOfFile)
-
-news_number = 5
-for i in range(news_number):
-    item = database[i]
-    outputString = xmltodict.unparse(item)
-    outputString = outputString.split("\n")
-    outputString.pop(0)
-    outputString = outputString[0]
-    output.write(outputString)
-
 endOfFile = '</channel></rss>'
-output.write(endOfFile)
-output.close()
+itemCount = 5
 
-####
+outputBuild(output=output,startOfFile=startOfFile, endOfFile=endOfFile, itemCount=itemCount)
+
+########################################################
 
 # python http.server modülü çalıştırılıyor.
 
 subprocess.run(["python", "-m","http.server","3131"]) 
 
-"""
-xmltodict.unparse kullanımı:
-
-employee={'employee': {'name': 'John Doe', 
-                       'age': '35', 
-                       'job': {'title': 'Software Engineer', 'department': 'IT', 'years_of_experience': '10'}, 
-                       'address': {'street': '123 Main St.', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}, 
-                       }}
-file=open("employee.xml","w")
-xmltodict.unparse(employee,file)
-file.close()
-"""    
-""    
-
-"""
-örnek xml rss:
-
-<?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0">
-
-<channel>
-  <title>W3Schools Home Page</title>
-  <link>https://www.w3schools.com</link>
-  <description>Free web building tutorials</description>
-  <item>
-    <title>RSS Tutorial</title>
-    <link>https://www.w3schools.com/xml/xml_rss.asp</link>
-    <description>New RSS tutorial on W3Schools</description>
-    <lastBuildDate>Thu, 27 Apr 2006</lastBuildDate>
-  </item>
-  <item>
-    <title>XML Tutorial</title>
-    <link>https://www.w3schools.com/xml</link>
-    <description>New XML tutorial on W3Schools</description>
-  </item>
-</channel>
-
-</rss>
-"""
+########################################################
