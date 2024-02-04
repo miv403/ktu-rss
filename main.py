@@ -23,12 +23,13 @@ duyurularPage.close()
 
 # alınacak verilerin duyurularSoup nesnesinden çekilmesi
 
-item_a = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
+aC_col12 = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
 h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
 pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
 pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
 divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
 pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
+
 
 ####
 
@@ -36,9 +37,12 @@ pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
 # her listeden gerekli veriyi .get ya da .get_text
 # yardımıyla çıkarıp ilgili listeye iliştiriyoruz.
 
-hrefList = []
-for href in item_a:
-    hrefList.append(href.get('href'))
+def listMake(listIn,get=None ):
+    outputList = []
+    for item in listIn:
+        outputList.append(item.get_text(get))
+
+hrefList = listMake(aC_col12, 'href')
 len_hrefList = len(hrefList)
 
 contextList = []
@@ -59,6 +63,9 @@ dayList=[]
 for day in h3C_dh3:
     dayList.append(day.get_text())
 len_dayList = len(dayList)
+
+
+
 
 aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
 
@@ -117,10 +124,11 @@ for i in range(len(contextList)):
 
 # burada yapılanı anlatması zor.
 # xmltodict her zaman başa startOfFile'a benzer
-# bir satır koyuyor. ama bizim ihtiyacımız olan başka
-# bundan dolayı döngüder xmltodict ile gerekli biçimlendirme
+# bir satır koyuyor. ama bizim ihtiyacımız olan başka bir şey.
+# bundan dolayı xmltodict ile gerekli biçimlendirme
 # yapıldıktan sonra istemediğimiz satırı çıkarıp istediğimizi ekliyoruz.
 # bir çözüm bulamadığımdan böyle kullanmak zorunda kaldım.
+# rss çıktı için gerekli kütüphaneyi bulana kadar böyle.
 
 # nedense bazı haberlerin başlığında yeni satır `\n` karakteri kullanılmış.
 # bu da aşağıdaki döngünün işleri bozmasına neden oluyor.
@@ -151,6 +159,8 @@ output.close()
 subprocess.run(["python", "-m","http.server","3131"]) 
 
 """
+xmltodict.unparse kullanımı:
+
 employee={'employee': {'name': 'John Doe', 
                        'age': '35', 
                        'job': {'title': 'Software Engineer', 'department': 'IT', 'years_of_experience': '10'}, 
@@ -160,21 +170,12 @@ file=open("employee.xml","w")
 xmltodict.unparse(employee,file)
 file.close()
 """    
-
-"""    
-for item in database:
-    title = '<title>' + item['context'] +  '</title>\n'
-    link = '<link>' + baseURL +item['link'] + '</link>\n'
-    description = '<description>' + item['department'] + '</description>\n'
-    date = '<lastBuildDate>' + item['date'] + '</lastBuildDate>\n'
-    item = '<item>'+title+link+description+date+'</item>\n'
-    output.write(item)
-
-
-"""    
+""    
 
 """
- <?xml version="1.0" encoding="UTF-8" ?>
+örnek xml rss:
+
+<?xml version="1.0" encoding="UTF-8" ?>
 <rss version="2.0">
 
 <channel>
