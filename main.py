@@ -13,13 +13,6 @@ duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
 duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
 duyurularPage.close()
 
-# a class='col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded' LINKS
-    # h3 class='dh3'                               DAY
-        # p class='dp1'                            MONTH
-            # p class='dh3'                        YEAR
-                # div class='dp2'                  CONTEXT
-                    # div class='dp3'              DEPARTMENT
-
 
 # alınacak verilerin duyurularSoup nesnesinden çekilmesi
 
@@ -149,50 +142,3 @@ output.close()
 # python http.server modülü çalıştırılıyor.
 
 subprocess.run(["python", "-m","http.server","3131"]) 
-
-"""
-employee={'employee': {'name': 'John Doe', 
-                       'age': '35', 
-                       'job': {'title': 'Software Engineer', 'department': 'IT', 'years_of_experience': '10'}, 
-                       'address': {'street': '123 Main St.', 'city': 'San Francisco', 'state': 'CA', 'zip': '94102'}, 
-                       }}
-file=open("employee.xml","w")
-xmltodict.unparse(employee,file)
-file.close()
-"""    
-
-"""    
-for item in database:
-    title = '<title>' + item['context'] +  '</title>\n'
-    link = '<link>' + baseURL +item['link'] + '</link>\n'
-    description = '<description>' + item['department'] + '</description>\n'
-    date = '<lastBuildDate>' + item['date'] + '</lastBuildDate>\n'
-    item = '<item>'+title+link+description+date+'</item>\n'
-    output.write(item)
-
-
-"""    
-
-"""
- <?xml version="1.0" encoding="UTF-8" ?>
-<rss version="2.0">
-
-<channel>
-  <title>W3Schools Home Page</title>
-  <link>https://www.w3schools.com</link>
-  <description>Free web building tutorials</description>
-  <item>
-    <title>RSS Tutorial</title>
-    <link>https://www.w3schools.com/xml/xml_rss.asp</link>
-    <description>New RSS tutorial on W3Schools</description>
-    <lastBuildDate>Thu, 27 Apr 2006</lastBuildDate>
-  </item>
-  <item>
-    <title>XML Tutorial</title>
-    <link>https://www.w3schools.com/xml</link>
-    <description>New XML tutorial on W3Schools</description>
-  </item>
-</channel>
-
-</rss>
-"""
