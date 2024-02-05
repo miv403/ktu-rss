@@ -3,7 +3,10 @@ import xmltodict
 import requests
 import subprocess
 
+# değiştirilebilir ögeler: url, itemCount
+
 class ktuRSS:
+
     def pageDownload(url):
         temp = url.split('/')
         fileName = f"{temp[2]}-{temp[3]}.html"
@@ -106,25 +109,34 @@ class ktuRSS:
 
         output.write(endOfFile)
         output.close()
+    def scraper(soup0,tag,class_):
+        output = []
+        output = soup0.find_all(tag,class_=class_)
+        return output
 
 ########################################################
 ########################################################
 
+# 
+# 
+urlList = ["https://www.ktu.edu.tr/tr/duyurular", "https://ktu.edu.tr/bilgisayar/duyurular"] 
 baseURL = 'https://ktu.edu.tr'
-# https://www.ktu.edu.tr/tr/duyurular
-# "https://ktu.edu.tr/bilgisayar/duyurular"
-url = "https://ktu.edu.tr/tr/duyurular"
+for p in range(len(urlList)):
+    print(f"[{p}] > {urlList[p]}")
+print(f"ana makine konumu: {baseURL}")
+option = int(input("kaynak seçin: "))
+
+url = urlList[option]
 fileName = ktuRSS.pageDownload(url=url)
 duyurularSoup = ktuRSS.makeSoup(fileName=fileName)    
 
-# alınacak verilerin duyurularSoup nesnesinden çekilmesi
-
-aC_col12 = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
-h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
-pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
-pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
-divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
-pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
+linkClass =  "col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
+aC_col12 = ktuRSS.scraper(duyurularSoup, 'a', linkClass) #LINKS
+h3C_dh3 = ktuRSS.scraper(duyurularSoup, 'h3', 'dh3') #DAY
+pC_dp1 = ktuRSS.scraper(duyurularSoup, 'p',  'dp1') #MONTH
+pC_dh3 = ktuRSS.scraper(duyurularSoup, 'p', 'dh3') #YEAR
+divC_dp2 = ktuRSS.scraper(duyurularSoup, 'div', 'dp2') #CONTEXT
+pC_dp3 = ktuRSS.scraper(duyurularSoup, 'p', 'dp3') #DEPARTMENT
 
 hrefList = ktuRSS.listMake(aC_col12,'href')
 len_hrefList = len(hrefList)
@@ -146,25 +158,8 @@ aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağu
 monthList = ktuRSS.listMake(pC_dp1,convert=aylar)
 len_monthList = len(monthList)
 
-#################### HATA AYIKLAMA #####################
-
-print(f"hrefList: {len_hrefList}\n"
-      +f"contextList: {len_contextList}\n"
-      +f"departmentList: {len_departmentList}\n"
-      +f"daylist: {len_dayList}\n"
-      +f"monthList:{len_monthList}\n"
-      +f"yearList: {len_yearList}\n")
-
-    # her listenin uzunluğunun eşit olduğundan emin olmak adına
-    # bir hata ayıklama çıkışı.
-
-########################################################
-
-
 ######################  database #######################
 ######################   build   #######################
-
-baseURL = 'https://ktu.edu.tr'
 
 database = ktuRSS.databaseBuild(len_contextList,
                                 baseURL=baseURL,
@@ -176,7 +171,7 @@ database = ktuRSS.databaseBuild(len_contextList,
 ######################  output ##########################
 ######################  phase  ##########################
 
-output = open('output.xml', 'w', encoding='utf-8')
+output = open('rss.xml', 'w', encoding='utf-8')
 startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
 endOfFile = '</channel></rss>'
 itemCount = 5
@@ -190,6 +185,8 @@ ktuRSS.outputBuild(output=output,
 
 # python http.server modülü çalıştırılıyor.
 
-subprocess.run(["python", "-m","http.server","3131"]) 
+print(f"\n\t{url}\n\tsayfası kazınıyor :D")
+print("\n\thttp://0.0.0.0:6161/rss.xml\n\tşu an ^^^ üzerinden erişilebilir\n\n")
+subprocess.run(["python", "-m","http.server","6161"]) 
 
 ########################################################
