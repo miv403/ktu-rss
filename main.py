@@ -3,8 +3,6 @@ import xmltodict
 import requests
 import subprocess
 
-# değiştirilebilir ögeler: url, itemCount
-
 class ktuRSS:
 
     def pageDownload(url):
@@ -117,8 +115,6 @@ class ktuRSS:
 ########################################################
 ########################################################
 
-# 
-# 
 urlList = ["https://www.ktu.edu.tr/tr/duyurular", "https://ktu.edu.tr/bilgisayar/duyurular"] 
 baseURL = 'https://ktu.edu.tr'
 for p in range(len(urlList)):
