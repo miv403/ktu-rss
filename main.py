@@ -19,25 +19,6 @@ def makeSoup(fileName):
     file.close()
     return output
 
-#    duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
-#    duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
-#    duyurularPage.close()
-
-url = "https://ktu.edu.tr/bilgisayar/duyurular"
-fileName = pageDownload(url=url)
-duyurularSoup = makeSoup(fileName=fileName)    
-
-# alınacak verilerin duyurularSoup nesnesinden çekilmesi
-
-aC_col12 = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
-h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
-pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
-pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
-divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
-pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
-
-########################################################
-
 def listMake(listIn, case=None, convert=None):
 
     # alınan soup nesneleri bir liste biçiminde olduğundan
@@ -98,7 +79,6 @@ def databaseBuild(length=0,
         output.append(item)
     return output
 
-
 def outputBuild(output, startOfFile, endOfFile, itemCount):
 
     # burada yapılanı anlatması zor.
@@ -127,27 +107,27 @@ def outputBuild(output, startOfFile, endOfFile, itemCount):
     output.close()
 
 ########################################################
+########################################################
 
-"""
-hrefList = []
-for item in aC_col12:
-    hrefList.append(item.get('href'))
-"""
+baseURL = 'https://ktu.edu.tr'
+# https://www.ktu.edu.tr/tr/duyurular
+# "https://ktu.edu.tr/bilgisayar/duyurular"
+url = "https://ktu.edu.tr/tr/duyurular"
+fileName = pageDownload(url=url)
+duyurularSoup = makeSoup(fileName=fileName)    
 
+# alınacak verilerin duyurularSoup nesnesinden çekilmesi
 
-"""
-contextList = []
-for dp2 in divC_dp2:
-    context = dp2.get_text()
-    context = context.split("\n")
-    context = context[0]
-    contextList.append(context)
-"""
-#!!!!!!!!!!!!! YENİ
+aC_col12 = duyurularSoup.find_all("a", class_="col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded") #LINKS
+h3C_dh3 = duyurularSoup.find_all('h3', class_='dh3') #DAY
+pC_dp1 = duyurularSoup.find_all('p', class_='dp1') #MONTH
+pC_dh3 = duyurularSoup.find_all('p', class_='dh3') #YEAR
+divC_dp2 = duyurularSoup.find_all('div', class_='dp2') #CONTEXT
+pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
+
 hrefList = listMake(aC_col12,'href')
 len_hrefList = len(hrefList)
 
-#!!!!!!!!!!!!! YENİ
 contextList = listMake(divC_dp2,'context')
 len_contextList = len(contextList)
 
@@ -160,30 +140,12 @@ len_dayList = len(dayList)
 yearList = listMake(pC_dh3)
 len_yearList = len(yearList)
 
-#!!!!!!!!!!!!! YENİ
 aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
     # türkçe ay adlarını sayısal biçime getirmek için liste
 monthList = listMake(pC_dp1,convert=aylar)
 len_monthList = len(monthList)
 
-"""
-monthList = []
-for month in pC_dp1:
-    monthName = month.get_text()
-    monthNumber = 1
-    for tr in aylar:
-        #ayları sayısal karşılıklarına çeviriyor.
-        if monthName == tr:
-            break
-        else:
-            monthNumber += 1
-    if monthNumber < 10:
-        monthNumber = '0' + str(monthNumber)
-    monthList.append(monthNumber)
-"""
-
-
-################ HATA AYIKLAMA #########################
+#################### HATA AYIKLAMA #####################
 
 print(f"hrefList: {len_hrefList}\n"
       +f"contextList: {len_contextList}\n"
@@ -191,22 +153,21 @@ print(f"hrefList: {len_hrefList}\n"
       +f"daylist: {len_dayList}\n"
       +f"monthList:{len_monthList}\n"
       +f"yearList: {len_yearList}\n")
-# her listenin uzunluğunun eşit olduğundan emin olmak adına
-# bir hata ayıklama çıkışı koydum.
+
+    # her listenin uzunluğunun eşit olduğundan emin olmak adına
+    # bir hata ayıklama çıkışı.
+
 ########################################################
 
 
-####################### database #######################
+######################  database #######################
 ######################   build   #######################
 
-baseURL = 'https://ktu.edu.tr' 
-# sitedeki yollar göreli olduğundan bunu iliştirmek gerekli.
+baseURL = 'https://ktu.edu.tr'
 
 database = databaseBuild(len_contextList, baseURL=baseURL, contextList=contextList, hrefList=hrefList, departmentList=departmentList, yearList=yearList, monthList=monthList, dayList=dayList)
 
-print(database[0])
-
-####################### output ##########################
+######################  output ##########################
 ######################  phase  ##########################
 
 output = open('output.xml', 'w', encoding='utf-8')
@@ -216,7 +177,7 @@ itemCount = 5
 
 outputBuild(output=output,startOfFile=startOfFile, endOfFile=endOfFile, itemCount=itemCount)
 
-########################################################
+###################### to the net ######################
 
 # python http.server modülü çalıştırılıyor.
 
