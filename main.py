@@ -19,9 +19,9 @@ def makeSoup(fileName):
     file.close()
     return output
 
-    duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
-    duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
-    duyurularPage.close()
+#    duyurularPage = open("downloaded_page.html","r",encoding="utf-8")
+#    duyurularSoup = BeautifulSoup(duyurularPage, 'html.parser')
+#    duyurularPage.close()
 
 url = "https://ktu.edu.tr/bilgisayar/duyurular"
 fileName = pageDownload(url=url)
@@ -38,18 +38,48 @@ pC_dp3 = duyurularSoup.find_all('p', class_='dp3') #DEPARTMENT
 
 ########################################################
 
-def listMake(listIn,):
+def listMake(listIn, case=None, convert=None):
 
     # alınan soup nesneleri bir liste biçiminde olduğundan
     # her listeden gerekli veriyi .get ya da .get_text
     # yardımıyla çıkarıp ilgili listeye iliştiriyoruz.
 
     outputList = []
-    for item in listIn:
-        outputList.append(item.get_text())
+    if case == 'href':
+        for item in listIn:
+            outputList.append(item.get('href'))
+    elif case == 'context':
+        for item in listIn:
+            context = item.get_text()
+            context = context.split("\n")
+            context = context[0]
+            outputList.append(context)
+    elif convert != None:
+        for item in pC_dp1:
+            monthName = item.get_text()
+            output = 1
+            for i in convert:
+                # aslen ayları sayısal karşılıklarına çeviriyor.
+                if monthName == i:
+                    break
+                else:
+                    output += 1
+            if output < 10:
+                output = '0' + str(output)
+            outputList.append(output)
+    else:
+        for item in listIn:
+            outputList.append(item.get_text())
     return outputList
 
-def databaseBuild(length,baseURL="", contextList="",hrefList="",departmentList="", yearList="", monthList="", dayList=""):
+def databaseBuild(length=0,
+                  baseURL="",
+                  contextList=[],
+                  hrefList=[],
+                  departmentList=[],
+                  yearList=[],
+                  monthList=[],
+                  dayList=[]):
 
     # xmltodict adlı kütüphanenin anlayabileceği biçime getirmek için
     # tüm çıkarılan veriler sözlük biçimine getirildikten sonra
@@ -98,18 +128,27 @@ def outputBuild(output, startOfFile, endOfFile, itemCount):
 
 ########################################################
 
+"""
 hrefList = []
 for item in aC_col12:
-    hrefList.append(item.get_text())
-len_hrefList = len(hrefList)
+    hrefList.append(item.get('href'))
+"""
 
+
+"""
 contextList = []
 for dp2 in divC_dp2:
     context = dp2.get_text()
     context = context.split("\n")
     context = context[0]
     contextList.append(context)
+"""
+#!!!!!!!!!!!!! YENİ
+hrefList = listMake(aC_col12,'href')
+len_hrefList = len(hrefList)
 
+#!!!!!!!!!!!!! YENİ
+contextList = listMake(divC_dp2,'context')
 len_contextList = len(contextList)
 
 departmentList = listMake(pC_dp3) 
@@ -121,10 +160,13 @@ len_dayList = len(dayList)
 yearList = listMake(pC_dh3)
 len_yearList = len(yearList)
 
-
-# türkçe ay adlarını sayısal biçime getirmek için liste
+#!!!!!!!!!!!!! YENİ
 aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+    # türkçe ay adlarını sayısal biçime getirmek için liste
+monthList = listMake(pC_dp1,convert=aylar)
+len_monthList = len(monthList)
 
+"""
 monthList = []
 for month in pC_dp1:
     monthName = month.get_text()
@@ -138,7 +180,7 @@ for month in pC_dp1:
     if monthNumber < 10:
         monthNumber = '0' + str(monthNumber)
     monthList.append(monthNumber)
-len_monthList = len(monthList)
+"""
 
 
 ################ HATA AYIKLAMA #########################
@@ -161,6 +203,8 @@ baseURL = 'https://ktu.edu.tr'
 # sitedeki yollar göreli olduğundan bunu iliştirmek gerekli.
 
 database = databaseBuild(len_contextList, baseURL=baseURL, contextList=contextList, hrefList=hrefList, departmentList=departmentList, yearList=yearList, monthList=monthList, dayList=dayList)
+
+print(database[0])
 
 ####################### output ##########################
 ######################  phase  ##########################
