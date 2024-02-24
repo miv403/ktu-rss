@@ -17,4 +17,3 @@ ktü duyurular sayfası için RSS akış oluşturucu.
 > python betiğini çalıştırdığınız dizine ve bağlı olduğunuz ağa lütfen dikkat edin.
 > betik http.server adlı python modülü kullanarak yerel ağa açıldığı dizin üzerinden
 > paylaşım yapmaktadır. dosyalarınız açığa çıkma tehlikesi altında olabilir.
-
