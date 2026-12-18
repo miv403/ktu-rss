@@ -18,7 +18,82 @@ import xmltodict
 import requests
 import subprocess
 
+urlList = ["https://www.ktu.edu.tr/tr/duyurular", "https://ktu.edu.tr/bilgisayar/duyurular"] 
+baseURL = 'https://ktu.edu.tr'
+
 class KtuRSS:
+    def __init__(self, url) -> None:
+        self.url = url
+        self.fileName            = self.pageDownload(url=self.url)
+        self.duyurularSoup       = self.makeSoup(fileName=self.fileName)
+    
+    def start(self):
+        linkClass          =  "col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
+        aC_col12           = self.scrapeTagClass('a', linkClass) #LINKS
+        h3C_dh3            = self.scrapeTagClass('h3', 'dh3') #DAY
+        self.pC_dp1        = self.scrapeTagClass('p',  'dp1') #MONTH
+        pC_dh3             = self.scrapeTagClass('p', 'dh3') #YEAR
+        divC_dp2           = self.scrapeTagClass('div', 'dp2') #CONTEXT
+        pC_dp3             = self.scrapeTagClass('p', 'dp3') #DEPARTMENT
+
+        hrefList           = self.listMake(aC_col12,'href')
+        len_hrefList       = len(hrefList)
+        
+        contextList        = self.listMake(divC_dp2,'context')
+        len_contextList    = len(contextList)
+        
+        departmentList     = self.listMake(pC_dp3) 
+        len_departmentList = len(departmentList)
+        
+        dayList            = self.listMake(h3C_dh3)
+        len_dayList        = len(dayList)
+        
+        yearList           = self.listMake(pC_dh3)
+        len_yearList       = len(yearList)
+
+        aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
+            # türkçe ay adlarını sayısal biçime getirmek için liste
+        monthList = self.listMake(self.pC_dp1,convert=aylar)
+        len_monthList = len(monthList)
+        
+        ######################  database #######################
+        ######################   build   #######################
+        
+        self.database = self.databaseBuild(len_contextList,
+                                            baseURL=baseURL,
+                                            contextList=contextList,
+                                            hrefList=hrefList,
+                                            departmentList=departmentList,
+                                            yearList=yearList,
+                                            monthList=monthList,
+                                            dayList=dayList)
+        
+        ######################  output ##########################
+        ######################  phase  ##########################
+        
+        output      = open('rss.xml', 'w', encoding='utf-8')
+        startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
+        endOfFile   = '</channel></rss>'
+        itemCount   = 5
+        
+        self.outputBuild(output=output,
+                           startOfFile=startOfFile,
+                           endOfFile=endOfFile,
+                           itemCount=itemCount)
+        
+        self.serve()
+
+    def serve(self):
+
+        ###################### to the net ######################
+        
+        # python http.server modülü çalıştırılıyor.
+        
+        print(f"\n\t{self.url}\n\tsayfası kazınıyor.")
+        print("\n\thttp://0.0.0.0:6161/rss.xml\n\tşu an ^^^ üzerinden erişilebilir\n\n")
+        subprocess.run(["python", "-m","http.server","6161"]) 
+        
+        ########################################################
 
     def pageDownload(self, url):
         temp = url.split('/')
@@ -53,7 +128,7 @@ class KtuRSS:
                 context = context[0]
                 outputList.append(context)
         elif convert != None:
-            for item in pC_dp1:
+            for item in self.pC_dp1:
                 monthName = item.get_text()
                 output = 1
                 for i in convert:
@@ -71,13 +146,13 @@ class KtuRSS:
         return outputList
 
     def databaseBuild(self, length=0,
-                    baseURL="",
-                    contextList=[],
-                    hrefList=[],
-                    departmentList=[],
-                    yearList=[],
-                    monthList=[],
-                    dayList=[]):
+                        baseURL="",
+                        contextList=[],
+                        hrefList=[],
+                        departmentList=[],
+                        yearList=[],
+                        monthList=[],
+                        dayList=[]):
 
         # xmltodict adlı kütüphanenin anlayabileceği biçime getirmek için
         # tüm çıkarılan veriler sözlük biçimine getirildikten sonra
@@ -113,7 +188,7 @@ class KtuRSS:
         output.write(startOfFile)
 
         for index in range(itemCount):
-            item = database[index]
+            item         = self.database[index]
             outputString = xmltodict.unparse(item)
             outputString = outputString.split("\n")
             outputString.pop(0)
@@ -122,90 +197,30 @@ class KtuRSS:
 
         output.write(endOfFile)
         output.close()
-    def scraper(self, soup0,tag,class_):
+
+    def scrapeTagClass(self, tag, class_):
         output = []
-        output = soup0.find_all(tag,class_=class_)
+        output = self.duyurularSoup.find_all(tag,class_=class_)
         return output
 
 ########################################################
 ########################################################
 
-ktuRSS = KtuRSS()
+def main():
+    for p in range(len(urlList)):
+        print(f"[{p}] > {urlList[p]}")
+    print(f"ana makine konumu: {baseURL}")
+    option = int(input("kaynak seçin: "))
+    url = urlList[option]
 
-urlList = ["https://www.ktu.edu.tr/tr/duyurular", "https://ktu.edu.tr/bilgisayar/duyurular"] 
-baseURL = 'https://ktu.edu.tr'
-for p in range(len(urlList)):
-    print(f"[{p}] > {urlList[p]}")
-print(f"ana makine konumu: {baseURL}")
-option = int(input("kaynak seçin: "))
+    ktuRSS = KtuRSS(url)
 
-url = urlList[option]
-fileName = ktuRSS.pageDownload(url=url)
-duyurularSoup = ktuRSS.makeSoup(fileName=fileName)    
+    ktuRSS.start()
 
-linkClass          =  "col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
-aC_col12           = ktuRSS.scraper(duyurularSoup, 'a', linkClass) #LINKS
-h3C_dh3            = ktuRSS.scraper(duyurularSoup, 'h3', 'dh3') #DAY
-pC_dp1             = ktuRSS.scraper(duyurularSoup, 'p',  'dp1') #MONTH
-pC_dh3             = ktuRSS.scraper(duyurularSoup, 'p', 'dh3') #YEAR
-divC_dp2           = ktuRSS.scraper(duyurularSoup, 'div', 'dp2') #CONTEXT
-pC_dp3             = ktuRSS.scraper(duyurularSoup, 'p', 'dp3') #DEPARTMENT
+if __name__ == "__main__":
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("Çıkılıyor...")
 
-hrefList           = ktuRSS.listMake(aC_col12,'href')
-len_hrefList       = len(hrefList)
 
-contextList        = ktuRSS.listMake(divC_dp2,'context')
-len_contextList    = len(contextList)
-
-departmentList     = ktuRSS.listMake(pC_dp3) 
-len_departmentList = len(departmentList)
-
-dayList            = ktuRSS.listMake(h3C_dh3)
-len_dayList        = len(dayList)
-
-yearList           = ktuRSS.listMake(pC_dh3)
-len_yearList       = len(yearList)
-
-aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
-    # türkçe ay adlarını sayısal biçime getirmek için liste
-monthList = ktuRSS.listMake(pC_dp1,convert=aylar)
-len_monthList = len(monthList)
-
-######################  database #######################
-######################   build   #######################
-
-database = ktuRSS.databaseBuild(len_contextList,
-                                baseURL=baseURL,
-                                contextList=contextList,
-                                hrefList=hrefList,
-                                departmentList=departmentList,
-                                yearList=yearList,
-                                monthList=monthList,
-                                dayList=dayList)
-
-######################  output ##########################
-######################  phase  ##########################
-
-output = open('rss.xml', 'w', encoding='utf-8')
-startOfFile = '<?xml version="1.0" encoding="UTF-8" ?><rss version="2.0"><channel>'
-endOfFile = '</channel></rss>'
-itemCount = 5
-
-ktuRSS.outputBuild(output=output,
-                   startOfFile=startOfFile,
-                   endOfFile=endOfFile,
-                   itemCount=itemCount)
-
-###################### to the net ######################
-
-# python http.server modülü çalıştırılıyor.
-
-print(f"\n\t{url}\n\tsayfası kazınıyor.")
-print("\n\thttp://0.0.0.0:6161/rss.xml\n\tşu an ^^^ üzerinden erişilebilir\n\n")
-
-try:
-    subprocess.run(["python", "-m","http.server","6161"]) 
-except KeyboardInterrupt:
-    print("Çıkılıyor...")
-
-########################################################
