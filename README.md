@@ -1,10 +1,20 @@
 # ktü duyurular RSS oluşturucu
 
-ktü duyurular sayfası için RSS akış oluşturucu.
+*bir dil modeli bu kaynak koda şimdilik dokunmadı...*
+
+> ktü duyurular sayfası için RSS akış oluşturucu.
 
 bunu yazdığım zamanlar nesne yönelimli programlama
 hakkında pek deneyimim olmadığından her şeyi dümdüz
-yazmıştım. sayfa değişmediği sürece çalışacaktır.
+yazmıştım.
+
+> ktü sayfa düzeni değişmediği sürece çalışacağını umuyorum.
+
+## kullanım
+
+isterseniz `python main.py` ile doğrudan `6161` portuna dizin üzerinde `http.server` modülünü başlatabilirsiniz. `http://127.0.0.1:6161/rss.xml` adresinden akışa erişebilirsiniz.
+
+betik bir sunucuda düzenli çalıştırılarak da kullanılabilir.
 
 ## TODO
 

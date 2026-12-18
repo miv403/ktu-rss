@@ -1,6 +1,5 @@
+__pycache__
 *.html
 output/
 *.json
 *.xml
-beatifulSoup-tutorial.py
-sample-output.md
