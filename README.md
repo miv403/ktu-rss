@@ -8,12 +8,10 @@ yazmıştım. sayfa değişmediği sürece çalışacaktır.
 
 ## TODO
 
-- [ ] tarihe göre sıralama
-- [ ] tarih girdisinin `.xml`'e düzgünce gömülmesi
-- [ ] hataların yakalanması. (dosya, kullanıcı girişi)
-- [ ] kaynak (bağlantı) ekleme
-<!--- [ ] `main.py` >>> `ktu-rss.py` nesnelerin başka dosyaya aktarılması
-- [ ] database tipi list >>> dict sözlükler sözlüğü-->
+- [x] tarihe göre sıralama
+- [x] tarih girdisinin `.xml`'e düzgünce gömülmesi
+- [x] hataların yakalanması. (dosya, kullanıcı girişi)
+- [x] kaynak (bağlantı) ekleme
 
 >[!WARNING]
 > python betiğini çalıştırdığınız dizine ve bağlı olduğunuz ağa lütfen dikkat edin.
