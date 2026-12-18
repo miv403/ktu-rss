@@ -18,9 +18,9 @@ import xmltodict
 import requests
 import subprocess
 
-class ktuRSS:
+class KtuRSS:
 
-    def pageDownload(url):
+    def pageDownload(self, url):
         temp = url.split('/')
         fileName = f"{temp[2]}-{temp[3]}.html"
         response = requests.get(url)
@@ -30,13 +30,13 @@ class ktuRSS:
         file.close()
         return fileName
         
-    def makeSoup(fileName):
+    def makeSoup(self, fileName):
         with open(fileName,'r', encoding='utf-8') as file:
             output = BeautifulSoup(file, 'html.parser')
         file.close()
         return output
 
-    def listMake(listIn, case=None, convert=None):
+    def listMake(self, listIn, case=None, convert=None):
 
         # alınan soup nesneleri bir liste biçiminde olduğundan
         # her listeden gerekli veriyi .get ya da .get_text
@@ -70,7 +70,7 @@ class ktuRSS:
                 outputList.append(item.get_text())
         return outputList
 
-    def databaseBuild(length=0,
+    def databaseBuild(self, length=0,
                     baseURL="",
                     contextList=[],
                     hrefList=[],
@@ -96,7 +96,7 @@ class ktuRSS:
             output.append(item)
         return output
 
-    def outputBuild(output, startOfFile, endOfFile, itemCount):
+    def outputBuild(self, output, startOfFile, endOfFile, itemCount):
 
         # burada yapılanı anlatması zor.
         # xmltodict her zaman başa startOfFile'a benzer
@@ -109,7 +109,7 @@ class ktuRSS:
         # nedense bazı haberlerin başlığında yeni satır `\n` karakteri kullanılmış.
         # bu da aşağıdaki döngünün işleri bozmasına neden oluyor.
         # bundan ötürü dp2 ile ilgili döngüye de benzer bir değişiklik yaptım.
-        
+
         output.write(startOfFile)
 
         for index in range(itemCount):
@@ -122,13 +122,15 @@ class ktuRSS:
 
         output.write(endOfFile)
         output.close()
-    def scraper(soup0,tag,class_):
+    def scraper(self, soup0,tag,class_):
         output = []
         output = soup0.find_all(tag,class_=class_)
         return output
 
 ########################################################
 ########################################################
+
+ktuRSS = KtuRSS()
 
 urlList = ["https://www.ktu.edu.tr/tr/duyurular", "https://ktu.edu.tr/bilgisayar/duyurular"] 
 baseURL = 'https://ktu.edu.tr'
@@ -141,28 +143,28 @@ url = urlList[option]
 fileName = ktuRSS.pageDownload(url=url)
 duyurularSoup = ktuRSS.makeSoup(fileName=fileName)    
 
-linkClass =  "col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
-aC_col12 = ktuRSS.scraper(duyurularSoup, 'a', linkClass) #LINKS
-h3C_dh3 = ktuRSS.scraper(duyurularSoup, 'h3', 'dh3') #DAY
-pC_dp1 = ktuRSS.scraper(duyurularSoup, 'p',  'dp1') #MONTH
-pC_dh3 = ktuRSS.scraper(duyurularSoup, 'p', 'dh3') #YEAR
-divC_dp2 = ktuRSS.scraper(duyurularSoup, 'div', 'dp2') #CONTEXT
-pC_dp3 = ktuRSS.scraper(duyurularSoup, 'p', 'dp3') #DEPARTMENT
+linkClass          =  "col-12 col-sm-12 col-md-12 col-lg-4 d1 rounded"
+aC_col12           = ktuRSS.scraper(duyurularSoup, 'a', linkClass) #LINKS
+h3C_dh3            = ktuRSS.scraper(duyurularSoup, 'h3', 'dh3') #DAY
+pC_dp1             = ktuRSS.scraper(duyurularSoup, 'p',  'dp1') #MONTH
+pC_dh3             = ktuRSS.scraper(duyurularSoup, 'p', 'dh3') #YEAR
+divC_dp2           = ktuRSS.scraper(duyurularSoup, 'div', 'dp2') #CONTEXT
+pC_dp3             = ktuRSS.scraper(duyurularSoup, 'p', 'dp3') #DEPARTMENT
 
-hrefList = ktuRSS.listMake(aC_col12,'href')
-len_hrefList = len(hrefList)
+hrefList           = ktuRSS.listMake(aC_col12,'href')
+len_hrefList       = len(hrefList)
 
-contextList = ktuRSS.listMake(divC_dp2,'context')
-len_contextList = len(contextList)
+contextList        = ktuRSS.listMake(divC_dp2,'context')
+len_contextList    = len(contextList)
 
-departmentList = ktuRSS.listMake(pC_dp3) 
+departmentList     = ktuRSS.listMake(pC_dp3) 
 len_departmentList = len(departmentList)
 
-dayList= ktuRSS.listMake(h3C_dh3)
-len_dayList = len(dayList)
+dayList            = ktuRSS.listMake(h3C_dh3)
+len_dayList        = len(dayList)
 
-yearList = ktuRSS.listMake(pC_dh3)
-len_yearList = len(yearList)
+yearList           = ktuRSS.listMake(pC_dh3)
+len_yearList       = len(yearList)
 
 aylar = ["Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık"]
     # türkçe ay adlarını sayısal biçime getirmek için liste
@@ -175,7 +177,9 @@ len_monthList = len(monthList)
 database = ktuRSS.databaseBuild(len_contextList,
                                 baseURL=baseURL,
                                 contextList=contextList,
-                                hrefList=hrefList,departmentList=departmentList, yearList=yearList,
+                                hrefList=hrefList,
+                                departmentList=departmentList,
+                                yearList=yearList,
                                 monthList=monthList,
                                 dayList=dayList)
 
@@ -196,8 +200,12 @@ ktuRSS.outputBuild(output=output,
 
 # python http.server modülü çalıştırılıyor.
 
-print(f"\n\t{url}\n\tsayfası kazınıyor :D")
+print(f"\n\t{url}\n\tsayfası kazınıyor.")
 print("\n\thttp://0.0.0.0:6161/rss.xml\n\tşu an ^^^ üzerinden erişilebilir\n\n")
-subprocess.run(["python", "-m","http.server","6161"]) 
+
+try:
+    subprocess.run(["python", "-m","http.server","6161"]) 
+except KeyboardInterrupt:
+    print("Çıkılıyor...")
 
 ########################################################
